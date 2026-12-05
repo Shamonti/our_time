@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-// Palette from the Smart Pet Health Tracker reference shot.
-const kCanvas = Color(0xFFF8FAD0);
-const kGoldWash = Color(0xFFF2E8A7);
-const kInk = Color(0xFF050504);
-const kAmber = Color(0xFFE2881B);
-const kSage = Color(0xFFB0BDA3);
-const kForest = Color(0xFF3F5A42);
-const kBrown = Color(0xFFA97A43);
+// Romantic red palette. Text on kAccent/kTogether must be white (dark ink is only 3:1 on red).
+const kCanvas = Color(0xFFFFF0F3); // blush page background
+const kWash = Color(0xFFFAD3DB); // soft pink panels behind cards
+const kInk = Color(0xFF2B0A12); // deep wine-black for text and outlines
+const kAccent = Color(0xFFC8102E); // romantic red: CTAs, chart bars
+const kMuted = Color(0xFFE6B3BD); // dusty rose: "Apart", empty states
+const kTogether = Color(0xFF8E1530); // deep wine: "Together" status
+const kSubtle = Color(0xFFA3304B); // rose-wine secondary text
 
 const kBorder = 2.5;
 
@@ -18,8 +18,8 @@ ThemeData buildTheme() {
   const scheme = ColorScheme.light(
     primary: kInk,
     onPrimary: kCanvas,
-    secondary: kAmber,
-    onSecondary: kInk,
+    secondary: kAccent,
+    onSecondary: Colors.white,
     surface: Colors.white,
     onSurface: kInk,
     error: Color(0xFFB3261E),

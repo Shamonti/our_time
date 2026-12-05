@@ -46,14 +46,14 @@ isProject: false
 ## UI direction (from [Smart Pet Health Tracker](https://dribbble.com/shots/27949130-Smart-Pet-Health-Tracker))
 Reference shot by Farhan ahmed Jibon. Steal **visual language**, not pet features.
 
-**Palette (exact from shot):**
-- Canvas: `#F8FAD0`
-- Soft gold wash: `#F2E8A7`
-- Ink: `#050504`
-- Pill CTA: `#E2881B`
-- Sage mute: `#B0BDA3`
-- Forest status: `#3F5A42`
-- Warm brown secondary: `#A97A43` / `#A26535`
+**Palette (romantic red; replaced the shot's original yellow/amber):**
+- Canvas (blush): `#FFF0F3`
+- Wash (soft pink): `#FAD3DB`
+- Ink (wine-black): `#2B0A12`
+- Accent / pill CTA (red): `#C8102E`, with **white** labels (ink on red is only 3:1)
+- Muted (dusty rose, "Apart"): `#E6B3BD`
+- Together status (deep wine): `#8E1530`
+- Subtle secondary text: `#A3304B`
 
 **Patterns to copy:**
 - Soft yellow page background, bold black type, high-contrast icons.

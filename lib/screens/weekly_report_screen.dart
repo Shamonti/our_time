@@ -55,7 +55,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                     children: [
                       Text(isCurrent ? 'This week' : 'Week of ${day.format(_week)}', style: text.headlineMedium),
                       Text('${day.format(_week)} – ${day.format(addDays(_week, 6))}',
-                          style: text.titleMedium?.copyWith(color: kBrown)),
+                          style: text.titleMedium?.copyWith(color: kSubtle)),
                     ],
                   ),
                 ),
@@ -65,12 +65,12 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
             const SizedBox(height: 20),
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: kGoldWash, borderRadius: BorderRadius.circular(38)),
+              decoration: BoxDecoration(color: kWash, borderRadius: BorderRadius.circular(38)),
               child: OutlinedCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Total together', style: text.titleMedium?.copyWith(color: kBrown)),
+                    Text('Total together', style: text.titleMedium?.copyWith(color: kSubtle)),
                     Text(formatDuration(r.total), style: text.displaySmall?.copyWith(fontSize: 48, height: 1.1)),
                     const SizedBox(height: 4),
                     Text(
@@ -102,7 +102,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
               child: Column(
                 children: [
                   for (var i = 0; i < 7; i++) ...[
-                    if (i > 0) const Divider(height: 1, thickness: 1, color: kGoldWash),
+                    if (i > 0) const Divider(height: 1, thickness: 1, color: kWash),
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 11),
                       child: Row(
@@ -115,7 +115,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
                           ),
                           Text(
                             r.days[i] == Duration.zero ? '—' : formatDuration(r.days[i]),
-                            style: text.titleMedium?.copyWith(color: r.days[i] == Duration.zero ? kSage : kInk),
+                            style: text.titleMedium?.copyWith(color: r.days[i] == Duration.zero ? kMuted : kInk),
                           ),
                         ],
                       ),
@@ -162,7 +162,7 @@ class _NavButton extends StatelessWidget {
       style: IconButton.styleFrom(
         backgroundColor: Colors.white,
         disabledBackgroundColor: Colors.transparent,
-        side: BorderSide(color: onTap == null ? kSage : kInk, width: 2),
+        side: BorderSide(color: onTap == null ? kMuted : kInk, width: 2),
       ),
     );
   }
@@ -255,8 +255,8 @@ class _WeekBars extends StatelessWidget {
                               ? 6
                               : (_plotHeight * week.days[i].inMilliseconds / maxMs).clamp(14.0, _plotHeight),
                           decoration: BoxDecoration(
-                            color: week.days[i] == Duration.zero ? kGoldWash : kAmber,
-                            border: Border.all(color: week.days[i] == Duration.zero ? kSage : kInk, width: 2),
+                            color: week.days[i] == Duration.zero ? kWash : kAccent,
+                            border: Border.all(color: week.days[i] == Duration.zero ? kMuted : kInk, width: 2),
                             borderRadius: const BorderRadius.vertical(top: Radius.circular(12), bottom: Radius.circular(4)),
                           ),
                         ),

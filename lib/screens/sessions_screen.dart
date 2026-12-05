@@ -50,7 +50,7 @@ class SessionsScreen extends StatelessWidget {
                     onTap: () => _open(context, s),
                     child: Row(
                       children: [
-                        Icon(s.source == 'timer' ? Icons.timer_outlined : Icons.edit_note, color: kBrown),
+                        Icon(s.source == 'timer' ? Icons.timer_outlined : Icons.edit_note, color: kSubtle),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(

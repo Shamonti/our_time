@@ -1,16 +1,16 @@
 """Generates the Android launcher icons. Run from the repo root: python tool/make_icon.py
 
-Amber heart with clock hands ("time together") in the app's outlined style.
+Red heart with clock hands ("time together") in the app's outlined style.
 Writes legacy ic_launcher.png plus adaptive foreground/monochrome layers per density.
 """
 import os
 
 from PIL import Image, ImageDraw
 
-CANVAS = (0xF8, 0xFA, 0xD0, 255)
-GOLD = (0xF2, 0xE8, 0xA7, 255)
-INK = (0x05, 0x05, 0x04, 255)
-AMBER = (0xE2, 0x88, 0x1B, 255)
+CANVAS = (0xFF, 0xF0, 0xF3, 255)
+WASH = (0xFA, 0xD3, 0xDB, 255)
+INK = (0x2B, 0x0A, 0x12, 255)
+ACCENT = (0xC8, 0x10, 0x2E, 255)
 WHITE = (255, 255, 255, 255)
 SS = 4  # supersample, then downscale for smooth edges
 RES = "android/app/src/main/res"
@@ -61,17 +61,18 @@ def mark(d, cx, cy, size, mono=False):
     ink = WHITE if mono else INK
     pts = heart(cx, cy, size)
     if not mono:
-        d.polygon(pts, fill=AMBER)
+        d.polygon(pts, fill=ACCENT)
     # PIL strokes thick curves raggedly; stamping circles along the path gives an even outline.
     for x, y in pts:
         d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=ink)
     c = (cx, cy - size * 0.02)
     hour = (c[0] - size * 0.17, c[1] - size * 0.10)
     minute = (c[0] + size * 0.21, c[1] - size * 0.15)
-    line(d, c, hour, w * 0.95, ink)
-    line(d, c, minute, w * 0.95, ink)
+    hand = WHITE  # white reads on red; dark ink is only 3:1 against it
+    line(d, c, hour, w * 0.95, hand)
+    line(d, c, minute, w * 0.95, hand)
     r = w * 0.85
-    d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=ink)
+    d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=hand)
 
 
 def render(px, kind):
@@ -82,12 +83,12 @@ def render(px, kind):
         b = n * 0.045
         d.rounded_rectangle([b / 2, b / 2, n - b / 2, n - b / 2], radius=n * 0.22, fill=CANVAS, outline=INK, width=round(b))
         g = n * 0.36
-        d.ellipse([n / 2 - g, n / 2 - g, n / 2 + g, n / 2 + g], fill=GOLD)
+        d.ellipse([n / 2 - g, n / 2 - g, n / 2 + g, n / 2 + g], fill=WASH)
         mark(d, n / 2, n / 2, n * 0.62)
     else:  # adaptive layer, 108dp canvas; launcher masks to ~72dp safe zone
         if kind == "foreground":
             g = n * 0.30
-            d.ellipse([n / 2 - g, n / 2 - g, n / 2 + g, n / 2 + g], fill=GOLD)
+            d.ellipse([n / 2 - g, n / 2 - g, n / 2 + g, n / 2 + g], fill=WASH)
         mark(d, n / 2, n / 2, n * 0.48, mono=kind == "monochrome")
     return img.resize((round(px), round(px)), Image.LANCZOS)
 

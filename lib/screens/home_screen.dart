@@ -81,7 +81,7 @@ class HomeScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Hi, $kMyName', style: text.headlineMedium),
-                  Text('Your time together', style: text.bodyLarge?.copyWith(color: kBrown)),
+                  Text('Your time together', style: text.bodyLarge?.copyWith(color: kSubtle)),
                 ],
               ),
             ),
@@ -90,18 +90,18 @@ class HomeScreen extends StatelessWidget {
               height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: kAmber,
+                color: kAccent,
                 shape: BoxShape.circle,
                 border: Border.all(color: kInk, width: kBorder),
               ),
-              child: Text(kMyName[0].toUpperCase(), style: text.titleLarge),
+              child: Text(kMyName[0].toUpperCase(), style: text.titleLarge?.copyWith(color: Colors.white)),
             ),
           ],
         ),
         const SizedBox(height: 24),
         Container(
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: kGoldWash, borderRadius: BorderRadius.circular(38)),
+          decoration: BoxDecoration(color: kWash, borderRadius: BorderRadius.circular(38)),
           child: OutlinedCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,7 +116,7 @@ class HomeScreen extends StatelessWidget {
                 const _Elapsed(),
                 if (running)
                   TextButton.icon(
-                    style: TextButton.styleFrom(foregroundColor: kBrown, padding: EdgeInsets.zero),
+                    style: TextButton.styleFrom(foregroundColor: kSubtle, padding: EdgeInsets.zero),
                     onPressed: () => _editStart(context),
                     icon: const Icon(Icons.edit_outlined, size: 18),
                     label: Text('Started ${DateFormat('EEE HH:mm').format(startedAt!)} · change'),
@@ -132,7 +132,7 @@ class HomeScreen extends StatelessWidget {
           big: true,
           label: running ? 'Stop' : 'Start Together',
           icon: running ? Icons.stop_rounded : Icons.favorite_rounded,
-          color: running ? Colors.white : kAmber,
+          color: running ? Colors.white : kAccent,
           onPressed: () => running ? _stop(context) : context.read<TimerController>().start(),
         ),
       ],
@@ -164,7 +164,7 @@ class _StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: ShapeDecoration(
-        color: running ? kForest : kSage,
+        color: running ? kTogether : kMuted,
         shape: const StadiumBorder(side: BorderSide(color: kInk, width: 2)),
       ),
       child: Text(
@@ -210,14 +210,14 @@ class _Pod extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kGoldWash,
+        color: kWash,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: kInk, width: 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: kBrown)),
+          Text(label, style: const TextStyle(fontWeight: FontWeight.w700, color: kSubtle)),
           Text(value, style: Theme.of(context).textTheme.titleLarge),
         ],
       ),
