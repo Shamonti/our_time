@@ -58,14 +58,14 @@ Reference shot by Farhan ahmed Jibon. Steal **visual language**, not pet feature
 **Patterns to copy:**
 - Soft yellow page background, bold black type, high-contrast icons.
 - Large **white cards with thick black borders** and big corner radius (comic outline feel).
-- **Pill CTAs** in amber/yellow (Start Together, Stop, Share Friday).
-- Header greeting + small avatar circle (your name, editable later in prefs).
+- **Pill CTAs** in amber/yellow (Start Together, Stop, Share week).
+- Header greeting + small avatar circle (name is a hardcoded constant in v1; no prefs UI).
 - Horizontal **stat pods** inside the hero card (This week total, Sessions count, Status pill like "Together" / "Apart").
 - **Bottom nav** (outline icons): Home | Sessions | Report. Center/active tab ink-filled.
-- Skip onboarding beyond optional one-screen welcome with Get Started pill (v1 can open straight to Home).
+- No onboarding or welcome screen: v1 opens straight to Home.
 - No AI chat screen. No search. No pet carousel.
 
-**Typography:** `google_fonts` Plus Jakarta Sans or Nunito (bold display + medium body). Avoid Inter/Roboto default look.
+**Typography:** Plus Jakarta Sans or Nunito (bold display + medium body), **bundled as an asset** in `pubspec.yaml`. No `google_fonts`: it fetches at runtime by default, which breaks offline use. Avoid Inter/Roboto default look.
 
 **Theme code:** [`lib/theme/app_theme.dart`](lib/theme/app_theme.dart) + small widgets [`OutlinedCard`](lib/widgets/outlined_card.dart), [`PillButton`](lib/widgets/pill_button.dart).
 
@@ -74,7 +74,8 @@ Reference shot by Farhan ahmed Jibon. Steal **visual language**, not pet feature
 - Local DB: `sqflite` + thin repository.
 - State: `ChangeNotifier` + `Provider` (enough for timer + list).
 - Share: `share_plus` (WhatsApp if installed, else system share sheet).
-- Persist running timer across kill: store `active_started_at` in SharedPreferences.
+- Persist running timer across kill: store `active_started_at` in SharedPreferences. Elapsed = `now - active_started_at` on each 1s tick (never accumulate ticks).
+- Backup: keep Android Auto Backup on (`allowBackup` default true covers the sqflite DB). Do not disable it; there is no other copy of the data.
 - No Friday notification in v1 (tap Share on report screen is the weekly habit). Skip unless you ask later.
 
 ## App shape
@@ -93,21 +94,26 @@ flowchart LR
 ```
 
 ### Screens
-1. **Home** — greeting header; hero outlined card with live elapsed + status pill; week stat pods; primary Start / Stop pill. Optional soft gold wash behind hero.
+1. **Home** — greeting header; hero outlined card with live elapsed + status pill; week stat pods; primary Start / Stop pill. Optional soft gold wash behind hero. While running, tapping the start time lets you move it earlier ("forgot to press Start"). Stop after >6h asks "Ended at?" (time picker, default now).
 2. **Sessions** — outlined list rows (newest first); header `+ Add` pill; form for date, start/end or duration, optional note.
-3. **Weekly report** — week picker (default current); big total card; per-day breakdown rows; amber **Share Friday** pill that opens share sheet.
+3. **Weekly report** — prev/next arrows in the header (default current week); big total card; per-day breakdown rows; amber **Share week** pill that opens share sheet.
 
 ### Data model
 `sessions` table:
 - `id` INTEGER PK
-- `started_at` TEXT ISO8601
-- `ended_at` TEXT ISO8601
+- `started_at` INTEGER epoch ms, **UTC**
+- `ended_at` INTEGER epoch ms, **UTC**
 - `note` TEXT nullable
 - `source` TEXT `timer` | `manual`
 
-Rules: `ended_at > started_at`; reject overlaps only with soft warning or block (v1: **block exact overlap** on save to keep totals honest).
+Convert to local time only for bucketing and display, so DST and timezone changes don't corrupt totals.
 
-Running timer is **not** a row until Stop. On Stop: insert session from `active_started_at` to now.
+Rules:
+- `ended_at > started_at`.
+- **Block any overlap** on save: `new.start < other.end && new.end > other.start`, excluding the row being edited. Adjacent sessions (end == start) are allowed.
+- **Window query + clipping**: select `started_at < windowEnd AND ended_at > windowStart`, then sum durations clipped to the window. Per-day rows clip to each local day, so a Sun 23:00 → Mon 01:00 session counts 1h in each week.
+
+Running timer is **not** a row until Stop. On Stop: insert session from `active_started_at` to now (or the chosen end time). Run the same overlap check; on conflict, open the edit form pre-filled instead of failing silently.
 
 ### Weekly report text (WhatsApp)
 Plain text, e.g.:
@@ -123,6 +129,8 @@ Fri 5: 1h 20m (so far)
 
 Logged on my phone.
 ```
+
+Text rules: list Mon through today only (whole week for past weeks); `—` for zero days; "(so far)" on today only.
 
 Share via `Share.share(text)` so user picks WhatsApp chat.
 
@@ -144,19 +152,22 @@ Share via `Share.share(text)` so user picks WhatsApp chat.
 
 ## Build order
 1. `flutter create` in repo root, Android label **Our Time**.
-2. Add deps: `sqflite`, `path`, `provider`, `share_plus`, `shared_preferences`, `intl`, `google_fonts`.
+2. Add deps: `sqflite`, `path`, `provider`, `share_plus`, `shared_preferences`, `intl`. Add font files under `assets/fonts/`.
 3. Theme + `OutlinedCard` / `PillButton` from Dribbble tokens.
 4. DB + repository + session model.
 5. Timer controller (start/stop, survive app restart).
 6. Bottom nav shell + Home hero card wired to timer + week stats.
 7. Sessions list + add/edit form (manual + edit timer sessions).
-8. Weekly report + Share Friday pill.
-9. Smoke on Android: start/stop, kill mid-timer, manual CRUD, share text.
+8. Weekly report + Share week pill.
+9. Unit tests (`test/`): report_builder clipping + text, overlap check. `flutter test` green.
+10. Smoke on Android: start/stop, kill mid-timer, manual CRUD, Sun→Mon session, airplane-mode cold start, share text.
 
 ## Acceptance
 - Start Together / Stop creates a session with correct duration.
 - Kill app while running; reopen; timer still running from original start.
-- Manual session add/edit/delete works; week total matches sum of sessions in that Mon–Sun window.
+- Manual session add/edit/delete works; week total matches sum of sessions **clipped** to that Mon–Sun window (Sun 23:00 → Mon 01:00 shows 1h in each week).
+- Overlapping sessions are blocked (manual save and timer Stop); adjacent ones are allowed.
+- Font renders correctly on a cold start in airplane mode.
 - Weekly report Share opens share sheet with readable totals text.
 - App usable offline; all data on device only.
 - UI reads as same family as the Dribbble shot: cream canvas, outlined cards, amber pill CTAs, bottom nav. Not Material purple defaults.
